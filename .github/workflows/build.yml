@@ -9,7 +9,7 @@ jobs:
   firmware:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The SDK builds picotool as a host sub-project, so a host gcc is needed
       # in addition to the cross compiler; picotool needs libusb and pkg-config.
@@ -33,7 +33,7 @@ jobs:
 
       # ~100 MB of submodules; the build itself is under a minute.
       - name: Cache pico-sdk
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/pico-sdk
           key: pico-sdk-2.3.1
@@ -41,7 +41,7 @@ jobs:
       - name: Build
         run: ./build.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pocket-hid-uf2
           path: build/pocket-hid.uf2
