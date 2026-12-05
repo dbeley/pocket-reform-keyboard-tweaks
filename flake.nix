@@ -62,9 +62,12 @@
             packages = deps pkgs;
 
             shellHook = ''
-              # mkShell exports these for the host toolchain; leaking them into
-              # arm-none-eabi-gcc would be wrong (host -I/-L paths, host libs).
-              unset NIX_CFLAGS_COMPILE NIX_CXXFLAGS_COMPILE NIX_LDFLAGS
+              # mkShell exports these for the host toolchain; they have no
+              # business in a bare-metal cross build (host -I/-L paths, host
+              # libs), so drop them before running build.sh.
+              unset NIX_CFLAGS_COMPILE NIX_CXXFLAGS_COMPILE NIX_LDFLAGS \
+                    CMAKE_INCLUDE_PATH CMAKE_LIBRARY_PATH CMAKE_PREFIX_PATH \
+                    CMAKE_FRAMEWORK_PATH
 
               # Note that nixpkgs' pico-sdk is not usable: it ships empty stub
               # directories for its submodules, so lib/tinyusb/src/tusb.h does

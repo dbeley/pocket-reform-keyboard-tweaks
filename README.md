@@ -52,9 +52,14 @@ nix run                       # same thing, without a shell to keep open
 ```
 
 `flake.nix` provides the cross compiler, host compiler, cmake, python3, gcab,
-pkg-config, libusb and picotool. Two builds from the same flake shell produce
-byte-identical images; a different nixpkgs (or a distro toolchain) gives a
-different but equivalent image, since gcc and newlib end up in the binary.
+pkg-config, libusb and picotool.
+
+Two builds with `nix develop` are byte-identical: the shell inherits
+`SOURCE_DATE_EPOCH`, so the build date the SDK embeds in its `binary_info` block
+is pinned to 1980-01-01. `nix run` and CI don't set it, so their images differ
+from the shell's in that one string (and from each other's, across days) — 14
+bytes out of ~53 kB. Different compilers differ more. Compare behaviour, not
+checksums.
 
 nixpkgs' `pico-sdk` is deliberately **not** used: it ships empty stub
 directories for its submodules, so `lib/tinyusb/src/tusb.h` is missing and the
