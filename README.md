@@ -42,18 +42,23 @@ over HID (`xLRGB`, `xLBRT`, ... — see `main.c:666`).
 
 It clones upstream at the pinned commit into `build/upstream`, applies
 `patches/`, clones the Pico SDK into `build/pico-sdk`, and writes
-`build/pocket-hid.uf2`. Nothing else is needed on a machine with a normal
-toolchain; on NixOS:
+`build/pocket-hid.uf2`.
+
+On NixOS there is nothing to assemble by hand:
 
 ```sh
-nix shell nixpkgs#cmake nixpkgs#gcc-arm-embedded nixpkgs#gcc nixpkgs#python3 \
-          nixpkgs#git nixpkgs#gnumake nixpkgs#pkg-config nixpkgs#libusb1 \
-          nixpkgs#gcab -c ./build.sh
+nix develop -c ./build.sh     # or: nix develop, then ./build.sh
+nix run                       # same thing, without a shell to keep open
 ```
 
-nixpkgs' `pico-sdk` is **not** usable: it ships empty stub directories for its
-submodules, so `lib/tinyusb/src/tusb.h` is missing and the build fails on the
-first TinyUSB include. Hence the local clone.
+`flake.nix` provides the cross compiler, host compiler, cmake, python3, gcab,
+pkg-config, libusb and picotool. Two builds from the same flake shell produce
+byte-identical images; a different nixpkgs (or a distro toolchain) gives a
+different but equivalent image, since gcc and newlib end up in the binary.
+
+nixpkgs' `pico-sdk` is deliberately **not** used: it ships empty stub
+directories for its submodules, so `lib/tinyusb/src/tusb.h` is missing and the
+build fails on the first TinyUSB include. Hence the local clone.
 
 GitHub Actions runs the same script on every push and uploads the image as an
 artifact.
@@ -65,7 +70,7 @@ build is bad, the Pocket Reform's own keyboard will not be usable to fix it.
 
 1. `sudo -v && sleep 20` (prime sudo while the keyboard still works)
 2. HYPER+Enter, then `x`, then confirm on the OLED: "Entered firmware update mode"
-3. `sudo picotool load -x -v build/pocket-hid.uf2`
+3. `sudo -v && sleep 20 && sudo nix shell nixpkgs#picotool -c picotool load -x -v build/pocket-hid.uf2`
 4. When it reboots, it prints "Reset by watchdog." — hold HYPER+Enter to power the
    machine back up.
 

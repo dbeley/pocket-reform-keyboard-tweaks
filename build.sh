@@ -7,11 +7,10 @@
 #
 # Requirements: git, cmake, a host C/C++ compiler (the SDK builds picotool as a
 # sub-project), arm-none-eabi-gcc, python3, gcab, pkg-config and libusb headers.
-# On NixOS:
+# On NixOS, flake.nix provides exactly those:
 #
-#   nix shell nixpkgs#cmake nixpkgs#gcc-arm-embedded nixpkgs#gcc nixpkgs#python3 \
-#             nixpkgs#git nixpkgs#gnumake nixpkgs#pkg-config nixpkgs#libusb1 \
-#             nixpkgs#gcab -c ./build.sh
+#   nix develop -c ./build.sh     # or: nix develop, then ./build.sh
+#   nix run                       # same thing, without a shell to keep open
 #
 # Note: nixpkgs' pico-sdk cannot be used here. It ships empty stub directories
 # for its submodules, so lib/tinyusb/src/tusb.h is missing and the build dies on
