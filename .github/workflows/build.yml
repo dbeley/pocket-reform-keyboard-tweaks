@@ -13,12 +13,23 @@ jobs:
 
       # The SDK builds picotool as a host sub-project, so a host gcc is needed
       # in addition to the cross compiler; picotool needs libusb and pkg-config.
+      #
+      # libstdc++-arm-none-eabi-newlib is the one that is easy to miss: Ubuntu's
+      # gcc-arm-none-eabi ships arm-none-eabi-g++, but not the target C++
+      # headers. The SDK compiles pico_cxx_options/new_delete.cpp, whose
+      # include chain reaches <cassert>, and without the headers the build dies
+      # after the configure step has already reported a working C++ compiler.
+      # That package pulls in its -dev counterpart, which has the headers.
       - name: Install toolchain
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential cmake gcc-arm-none-eabi libnewlib-arm-none-eabi \
+            libstdc++-arm-none-eabi-newlib \
             python3 gcab pkg-config libusb-1.0-0-dev
+          arm-none-eabi-gcc --version | head -1
+          arm-none-eabi-g++ --version | head -1
+          ls /usr/lib/arm-none-eabi/include/c++/
 
       # ~100 MB of submodules; the build itself is under a minute.
       - name: Cache pico-sdk
