@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: dbeley <6568955+dbeley@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 01:54:31 +0100
+Subject: [PATCH] keyboard: right-hand modifiers, arrows on HYPER + HJKL
+
+The old arrow cluster on the bottom row becomes RAlt/RGUI/RCtrl and the
+RAlt on row 4 becomes RShift, so the right hand has the modifiers and the
+arrows move to HYPER + HJKL. Matches the QMK layout this replaces.
+---
+ .../pocket-hid/src/matrix.h                      | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/pocket-reform-keyboard-fw/pocket-hid/src/matrix.h b/pocket-reform-keyboard-fw/pocket-hid/src/matrix.h
+index 735cbb7..3e9be9c 100644
+--- a/pocket-reform-keyboard-fw/pocket-hid/src/matrix.h
++++ b/pocket-reform-keyboard-fw/pocket-hid/src/matrix.h
+@@ -68,7 +68,7 @@
+   KEY_COMMA,\
+   KEY_DOT,\
+   KEY_UP,\
+-  KEY_RIGHTALT
++  KEY_RIGHTSHIFT
+ 
+ // Sixth row
+ #define MATRIX_DEFAULT_ROW_5 \
+@@ -81,9 +81,9 @@
+   KEY_SPACE,\
+   KEY_MINUS,\
+   KEY_SLASH,\
+-  KEY_LEFT,\
+-  KEY_DOWN,\
+-  KEY_RIGHT
++  KEY_RIGHTALT,\
++  KEY_RIGHTMETA,\
++  KEY_RIGHTCTRL
+ 
+ // Every line of `matrix` is a row of the keyboard, starting from the top.
+ // Check keyboard.h for the definitions of the default rows.
+@@ -130,10 +130,10 @@ uint8_t matrix_fn[KBD_MATRIX_SZ] = {
+   KEY_D,
+   KEY_F,
+   KEY_G,
+-  KEY_H,
+-  KEY_J,
+-  KEY_K,
+-  KEY_L,
++  KEY_LEFT,
++  KEY_DOWN,
++  KEY_UP,
++  KEY_RIGHT,
+   KEY_APOSTROPHE,
+   KEY_ENTER,
+ 

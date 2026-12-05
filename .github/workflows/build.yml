@@ -1,0 +1,37 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      # The SDK builds picotool as a host sub-project, so a host gcc is needed
+      # in addition to the cross compiler; picotool needs libusb and pkg-config.
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake gcc-arm-none-eabi libnewlib-arm-none-eabi \
+            python3 gcab pkg-config libusb-1.0-0-dev
+
+      # ~100 MB of submodules; the build itself is under a minute.
+      - name: Cache pico-sdk
+        uses: actions/cache@v4
+        with:
+          path: build/pico-sdk
+          key: pico-sdk-2.3.1
+
+      - name: Build
+        run: ./build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocket-hid-uf2
+          path: build/pocket-hid.uf2
+          if-no-files-found: error

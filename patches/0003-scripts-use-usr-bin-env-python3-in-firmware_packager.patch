@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: dbeley <6568955+dbeley@users.noreply.github.com>
+Date: Sat, 5 Dec 2026 01:54:31 +0100
+Subject: [PATCH] scripts: use /usr/bin/env python3 in firmware_packager
+
+The script is invoked as POST_BUILD of the firmware target, so a host
+without /usr/bin/python3 (NixOS, and any non-FHS distro) fails the build
+after a successful link, losing the cab.
+---
+ scripts/firmware_packager.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/firmware_packager.py b/scripts/firmware_packager.py
+index 37cd0a5..f1fb955 100755
+--- a/scripts/firmware_packager.py
++++ b/scripts/firmware_packager.py
+@@ -1,4 +1,4 @@
+-#!/usr/bin/python3
++#!/usr/bin/env python3
+ #
+ # Copyright (C) 2017 Max Ehrlich maxehr@gmail.com
+ #
