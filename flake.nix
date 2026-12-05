@@ -40,7 +40,14 @@
           name = "pocket-hid-build";
           runtimeInputs = deps pkgs;
           text = ''
-            exec ${pkgs.bash}/bin/bash ${./build.sh} "$@"
+            # Deliberately the checkout's own build.sh, not the store copy:
+            # build.sh derives its root from $0 and needs to write build/ next
+            # to the patches, which a store path cannot do.
+            if [ ! -f ./build.sh ]; then
+              echo "run this from the pocket-reform-keyboard-tweaks checkout" >&2
+              exit 1
+            fi
+            exec ${pkgs.bash}/bin/bash ./build.sh "$@"
           '';
         };
     in
